@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Copy, Check, Volume2, Info, RotateCcw } from 'lucide-react';
 
 // ====================
@@ -53,6 +53,8 @@ const DelcoTransformer = {
       'Butter': 'Budder',
       'bottle': 'boddle',
       'Bottle': 'Boddle',
+      'getting': 'geddin',
+      'gotta': 'gotta',
     };
     
     return Object.entries(replacements).reduce((acc, [key, val]) => {
@@ -112,6 +114,7 @@ const DelcoTransformer = {
   applyGDropping: (text, intensity) => {
     if (intensity < 1) return text;
     
+    // Replace -ing with -in
     return text.replace(/ing\b/g, 'in').replace(/Ing\b/g, 'In');
   },
 
@@ -177,6 +180,7 @@ const DelcoTransformer = {
     }, text);
   },
 
+  // Common Delco vocabulary
   applyDelcoVocab: (text) => {
     const vocabReplacements = {
       'you guys': 'youse',
@@ -193,6 +197,7 @@ const DelcoTransformer = {
     }, text);
   },
 
+  // Master transform function
   transform: (text, features, intensity) => {
     let result = text;
     
@@ -205,12 +210,15 @@ const DelcoTransformer = {
     if (features.gDropping) result = DelcoTransformer.applyGDropping(result, intensity);
     if (features.raisedThought) result = DelcoTransformer.applyRaisedThought(result, intensity);
     
+    // Always apply vocab
     result = DelcoTransformer.applyDelcoVocab(result);
     
     return result;
   },
 
+  // Generate TTS-optimized output with stress marking
   toTTSFormat: (text) => {
+    // Add stress marks to key syllables
     const stressReplacements = {
       'wooder': 'WUH-der',
       'Wooder': 'WUH-der',
@@ -230,6 +238,7 @@ const DelcoTransformer = {
     }, text);
   },
 
+  // Generate IPA transcription
   toIPA: (text) => {
     const ipaMap = {
       'wooder': 'ˈwʊdər',
@@ -259,6 +268,10 @@ const DelcoTransformer = {
   },
 };
 
+// ====================
+// SAMPLE SENTENCES
+// ====================
+
 const SAMPLE_SENTENCES = [
   "I need to get some water and coffee from the store.",
   "The Eagles are playing on Sunday, so I'm getting a hoagie.",
@@ -266,6 +279,10 @@ const SAMPLE_SENTENCES = [
   "Did you see that thing? It was so cool!",
   "I'm thinking about getting a bagel for breakfast.",
 ];
+
+// ====================
+// AUDIO SAMPLES DATA
+// ====================
 
 const AUDIO_SAMPLES = [
   {
@@ -291,9 +308,13 @@ const AUDIO_SAMPLES = [
   },
 ];
 
+// ====================
+// MAIN APP COMPONENT
+// ====================
+
 export default function DelcoTTSTool() {
   const [inputText, setInputText] = useState('');
-  const [intensity, setIntensity] = useState(1);
+  const [intensity, setIntensity] = useState(1); // 0=Subtle, 1=Moderate, 2=Strong, 3=Exaggerated
   const [features, setFeatures] = useState({
     wooder: true,
     shortA: true,
@@ -306,18 +327,8 @@ export default function DelcoTTSTool() {
   });
   const [copiedTab, setCopiedTab] = useState(null);
   const [activeTab, setActiveTab] = useState('readable');
-  const [isMobile, setIsMobile] = useState(false);
 
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
+  // Generate outputs
   const outputs = useMemo(() => {
     if (!inputText.trim()) return { readable: '', tts: '', ipa: '' };
     
@@ -364,27 +375,6 @@ export default function DelcoTTSTool() {
 
   const intensityLabels = ['Subtle', 'Moderate', 'Strong', 'Exaggerated'];
 
-  const cardStyle = {
-    background: 'var(--bg-card)',
-    borderRadius: isMobile ? '12px' : '16px',
-    padding: isMobile ? '1rem' : '1.5rem',
-    border: '1px solid var(--border)',
-    boxShadow: 'var(--shadow)',
-  };
-
-  const buttonStyle = {
-    background: 'var(--accent)',
-    border: 'none',
-    borderRadius: '8px',
-    padding: isMobile ? '0.625rem 1rem' : '0.75rem 1.25rem',
-    color: '#fff',
-    cursor: 'pointer',
-    fontSize: isMobile ? '0.875rem' : '0.95rem',
-    fontWeight: '600',
-    transition: 'all 0.2s',
-    touchAction: 'manipulation',
-  };
-
   return (
     <div style={{
       minHeight: '100vh',
@@ -393,8 +383,8 @@ export default function DelcoTTSTool() {
       fontFamily: '"Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
       '--text': '#f0f4f8',
       '--text-secondary': '#b0c4d4',
-      '--accent': '#8b5cf6',
-      '--accent-hover': '#7c3aed',
+      '--accent': '#00b894',
+      '--accent-hover': '#00a882',
       '--bg-card': 'rgba(255, 255, 255, 0.08)',
       '--bg-card-hover': 'rgba(255, 255, 255, 0.12)',
       '--border': 'rgba(255, 255, 255, 0.15)',
@@ -403,7 +393,7 @@ export default function DelcoTTSTool() {
       
       {/* Header */}
       <header style={{
-        padding: isMobile ? '1.5rem 1rem' : '2rem 1.5rem',
+        padding: '1.5rem 1rem',
         borderBottom: '1px solid var(--border)',
         background: 'rgba(0, 0, 0, 0.2)',
         backdropFilter: 'blur(10px)',
@@ -413,10 +403,10 @@ export default function DelcoTTSTool() {
           margin: '0 auto',
         }}>
           <h1 style={{
-            fontSize: isMobile ? '1.75rem' : '2.5rem',
+            fontSize: 'clamp(1.75rem, 5vw, 2.5rem)',
             fontWeight: '800',
             margin: 0,
-            background: 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)',
+            background: 'linear-gradient(135deg, #00b894 0%, #55efc4 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text',
@@ -427,9 +417,9 @@ export default function DelcoTTSTool() {
           <p style={{
             margin: '0.5rem 0 0 0',
             color: 'var(--text-secondary)',
-            fontSize: isMobile ? '0.9rem' : '1.1rem',
+            fontSize: 'clamp(0.9rem, 2.5vw, 1.1rem)',
           }}>
-            Convert standard English to Delaware County, PA dialect
+            Transform text into authentic Delaware County dialect
           </p>
         </div>
       </header>
@@ -438,35 +428,30 @@ export default function DelcoTTSTool() {
       <main style={{
         maxWidth: '1400px',
         margin: '0 auto',
-        padding: isMobile ? '1rem' : '2rem 1.5rem',
+        padding: 'clamp(1rem, 3vw, 2rem) clamp(0.75rem, 2vw, 1.5rem)',
       }}>
-        <div style={{
-          display: 'flex',
-          flexDirection: isMobile ? 'column' : 'row',
-          gap: isMobile ? '1.5rem' : '2rem',
-        }}>
+        <div className="main-grid">
           
           {/* Left Column - Input & Controls */}
-          <div style={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            gap: isMobile ? '1.25rem' : '1.5rem',
-            flex: '1',
-          }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             
             {/* Text Input */}
-            <section style={cardStyle}>
+            <section style={{
+              background: 'var(--bg-card)',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              border: '1px solid var(--border)',
+              boxShadow: 'var(--shadow)',
+            }}>
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 marginBottom: '1rem',
-                flexWrap: 'wrap',
-                gap: '0.5rem',
               }}>
                 <h2 style={{
                   margin: 0,
-                  fontSize: isMobile ? '1.1rem' : '1.25rem',
+                  fontSize: '1.25rem',
                   fontWeight: '700',
                 }}>
                   Input Text
@@ -477,15 +462,14 @@ export default function DelcoTTSTool() {
                     background: 'transparent',
                     border: '1px solid var(--border)',
                     borderRadius: '8px',
-                    padding: isMobile ? '0.5rem 0.625rem' : '0.5rem 0.75rem',
+                    padding: '0.5rem 0.75rem',
                     color: 'var(--text-secondary)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.5rem',
-                    fontSize: isMobile ? '0.825rem' : '0.9rem',
+                    fontSize: '0.9rem',
                     transition: 'all 0.2s',
-                    touchAction: 'manipulation',
                   }}
                   onMouseEnter={e => {
                     e.target.style.background = 'var(--bg-card-hover)';
@@ -496,7 +480,7 @@ export default function DelcoTTSTool() {
                     e.target.style.borderColor = 'var(--border)';
                   }}
                 >
-                  <RotateCcw size={14} />
+                  <RotateCcw size={16} />
                   Reset
                 </button>
               </div>
@@ -508,13 +492,13 @@ export default function DelcoTTSTool() {
                 maxLength={5000}
                 style={{
                   width: '100%',
-                  minHeight: isMobile ? '150px' : '200px',
+                  minHeight: '200px',
                   background: 'rgba(0, 0, 0, 0.3)',
                   border: '1px solid var(--border)',
                   borderRadius: '12px',
-                  padding: isMobile ? '0.875rem' : '1rem',
+                  padding: '1rem',
                   color: 'var(--text)',
-                  fontSize: isMobile ? '0.9375rem' : '1rem',
+                  fontSize: '1rem',
                   fontFamily: 'inherit',
                   resize: 'vertical',
                   outline: 'none',
@@ -529,18 +513,26 @@ export default function DelcoTTSTool() {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 marginTop: '0.75rem',
-                flexWrap: 'wrap',
-                gap: '0.5rem',
               }}>
                 <span style={{
-                  fontSize: isMobile ? '0.825rem' : '0.9rem',
+                  fontSize: '0.9rem',
                   color: 'var(--text-secondary)',
                 }}>
-                  {inputText.length} / 5000
+                  {inputText.length} / 5000 characters
                 </span>
                 <button
                   onClick={loadSample}
-                  style={buttonStyle}
+                  style={{
+                    background: 'var(--accent)',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '0.5rem 1rem',
+                    color: '#fff',
+                    cursor: 'pointer',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    transition: 'all 0.2s',
+                  }}
                   onMouseEnter={e => e.target.style.background = 'var(--accent-hover)'}
                   onMouseLeave={e => e.target.style.background = 'var(--accent)'}
                 >
@@ -550,10 +542,16 @@ export default function DelcoTTSTool() {
             </section>
 
             {/* Intensity Slider */}
-            <section style={cardStyle}>
+            <section style={{
+              background: 'var(--bg-card)',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              border: '1px solid var(--border)',
+              boxShadow: 'var(--shadow)',
+            }}>
               <h2 style={{
-                margin: `0 0 ${isMobile ? '1.25rem' : '1.5rem'} 0`,
-                fontSize: isMobile ? '1.1rem' : '1.25rem',
+                margin: '0 0 1.5rem 0',
+                fontSize: '1.25rem',
                 fontWeight: '700',
               }}>
                 Accent Intensity
@@ -569,7 +567,7 @@ export default function DelcoTTSTool() {
                   onChange={(e) => setIntensity(parseInt(e.target.value))}
                   style={{
                     width: '100%',
-                    height: isMobile ? '10px' : '8px',
+                    height: '8px',
                     borderRadius: '4px',
                     background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${(intensity / 3) * 100}%, rgba(255,255,255,0.2) ${(intensity / 3) * 100}%, rgba(255,255,255,0.2) 100%)`,
                     outline: 'none',
@@ -579,20 +577,18 @@ export default function DelcoTTSTool() {
                   }}
                 />
                 <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(4, 1fr)',
-                  gap: '0.5rem',
+                  display: 'flex',
+                  justifyContent: 'space-between',
                   marginTop: '1rem',
                 }}>
                   {intensityLabels.map((label, i) => (
                     <span
                       key={label}
                       style={{
-                        fontSize: isMobile ? '0.75rem' : '0.85rem',
+                        fontSize: '0.85rem',
                         color: i === intensity ? 'var(--accent)' : 'var(--text-secondary)',
                         fontWeight: i === intensity ? '700' : '400',
                         transition: 'all 0.2s',
-                        textAlign: 'center',
                       }}
                     >
                       {label}
@@ -603,19 +599,25 @@ export default function DelcoTTSTool() {
             </section>
 
             {/* Feature Toggles */}
-            <section style={cardStyle}>
+            <section style={{
+              background: 'var(--bg-card)',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              border: '1px solid var(--border)',
+              boxShadow: 'var(--shadow)',
+            }}>
               <h2 style={{
-                margin: `0 0 ${isMobile ? '1rem' : '1.25rem'} 0`,
-                fontSize: isMobile ? '1.1rem' : '1.25rem',
+                margin: '0 0 1.25rem 0',
+                fontSize: '1.25rem',
                 fontWeight: '700',
               }}>
                 Phonetic Features
               </h2>
               
-              <div style={{
+              <div className="feature-grid" style={{
                 display: 'grid',
-                gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-                gap: isMobile ? '0.75rem' : '1rem',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '1rem',
               }}>
                 {[
                   { key: 'wooder', label: 'Wooder transformation' },
@@ -634,11 +636,16 @@ export default function DelcoTTSTool() {
                       alignItems: 'center',
                       gap: '0.75rem',
                       cursor: 'pointer',
-                      padding: isMobile ? '0.625rem' : '0.75rem',
+                      padding: '0.75rem',
                       borderRadius: '8px',
                       transition: 'background 0.2s',
-                      background: features[key] ? 'rgba(139, 92, 246, 0.15)' : 'transparent',
-                      touchAction: 'manipulation',
+                      background: features[key] ? 'rgba(0, 184, 148, 0.15)' : 'transparent',
+                    }}
+                    onMouseEnter={e => {
+                      if (!features[key]) e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                    }}
+                    onMouseLeave={e => {
+                      if (!features[key]) e.currentTarget.style.background = 'transparent';
                     }}
                   >
                     <input
@@ -646,14 +653,14 @@ export default function DelcoTTSTool() {
                       checked={features[key]}
                       onChange={() => handleFeatureToggle(key)}
                       style={{
-                        width: isMobile ? '22px' : '20px',
-                        height: isMobile ? '22px' : '20px',
+                        width: '20px',
+                        height: '20px',
                         cursor: 'pointer',
                         accentColor: 'var(--accent)',
                       }}
                     />
                     <span style={{
-                      fontSize: isMobile ? '0.875rem' : '0.95rem',
+                      fontSize: '0.95rem',
                       color: features[key] ? 'var(--accent)' : 'var(--text)',
                       fontWeight: features[key] ? '600' : '400',
                     }}>
@@ -665,24 +672,23 @@ export default function DelcoTTSTool() {
             </section>
           </div>
 
-          {/* Right Column - Output & Audio */}
-          <div style={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            gap: isMobile ? '1.25rem' : '1.5rem',
-            flex: '1',
-          }}>
+          {/* Right Column - Output */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             
             {/* Output Display */}
             <section style={{
-              ...cardStyle,
-              minHeight: isMobile ? '300px' : '500px',
+              background: 'var(--bg-card)',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              border: '1px solid var(--border)',
+              boxShadow: 'var(--shadow)',
+              minHeight: '500px',
               display: 'flex',
               flexDirection: 'column',
             }}>
               <h2 style={{
-                margin: `0 0 ${isMobile ? '1rem' : '1.25rem'} 0`,
-                fontSize: isMobile ? '1.1rem' : '1.25rem',
+                margin: '0 0 1.25rem 0',
+                fontSize: '1.25rem',
                 fontWeight: '700',
               }}>
                 Output
@@ -692,15 +698,13 @@ export default function DelcoTTSTool() {
               <div style={{
                 display: 'flex',
                 gap: '0.5rem',
-                marginBottom: isMobile ? '1.25rem' : '1.5rem',
+                marginBottom: '1.5rem',
                 borderBottom: '1px solid var(--border)',
                 paddingBottom: '0.5rem',
-                overflowX: 'auto',
-                WebkitOverflowScrolling: 'touch',
               }}>
                 {[
                   { id: 'readable', label: 'Readable' },
-                  { id: 'tts', label: 'TTS' },
+                  { id: 'tts', label: 'TTS-Optimized' },
                   { id: 'ipa', label: 'IPA' },
                 ].map(({ id, label }) => (
                   <button
@@ -710,14 +714,18 @@ export default function DelcoTTSTool() {
                       background: activeTab === id ? 'var(--accent)' : 'transparent',
                       border: 'none',
                       borderRadius: '8px',
-                      padding: isMobile ? '0.625rem 1rem' : '0.75rem 1.25rem',
+                      padding: '0.75rem 1.25rem',
                       color: activeTab === id ? '#fff' : 'var(--text-secondary)',
                       cursor: 'pointer',
-                      fontSize: isMobile ? '0.875rem' : '0.95rem',
+                      fontSize: '0.95rem',
                       fontWeight: activeTab === id ? '700' : '500',
                       transition: 'all 0.2s',
-                      whiteSpace: 'nowrap',
-                      touchAction: 'manipulation',
+                    }}
+                    onMouseEnter={e => {
+                      if (activeTab !== id) e.target.style.background = 'rgba(255,255,255,0.05)';
+                    }}
+                    onMouseLeave={e => {
+                      if (activeTab !== id) e.target.style.background = 'transparent';
                     }}
                   >
                     {label}
@@ -730,9 +738,9 @@ export default function DelcoTTSTool() {
                 flex: 1,
                 background: 'rgba(0, 0, 0, 0.3)',
                 borderRadius: '12px',
-                padding: isMobile ? '1rem' : '1.25rem',
+                padding: '1.25rem',
                 position: 'relative',
-                minHeight: isMobile ? '200px' : '250px',
+                minHeight: '250px',
               }}>
                 {!inputText.trim() ? (
                   <div style={{
@@ -741,9 +749,7 @@ export default function DelcoTTSTool() {
                     justifyContent: 'center',
                     height: '100%',
                     color: 'var(--text-secondary)',
-                    fontSize: isMobile ? '0.9rem' : '1rem',
-                    textAlign: 'center',
-                    padding: '1rem',
+                    fontSize: '1rem',
                   }}>
                     Enter text to see the conversion...
                   </div>
@@ -752,12 +758,11 @@ export default function DelcoTTSTool() {
                     <pre style={{
                       margin: 0,
                       fontFamily: activeTab === 'ipa' ? 'Noto Sans, sans-serif' : 'inherit',
-                      fontSize: isMobile ? '0.9rem' : (activeTab === 'ipa' ? '1.1rem' : '1rem'),
+                      fontSize: activeTab === 'ipa' ? '1.1rem' : '1rem',
                       lineHeight: '1.7',
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',
                       color: 'var(--text)',
-                      paddingBottom: isMobile ? '3rem' : '0',
                     }}>
                       {activeTab === 'readable' && outputs.readable}
                       {activeTab === 'tts' && outputs.tts}
@@ -772,25 +777,31 @@ export default function DelcoTTSTool() {
                         activeTab
                       )}
                       style={{
-                        position: isMobile ? 'fixed' : 'absolute',
-                        top: isMobile ? 'auto' : '1rem',
-                        right: isMobile ? '1rem' : '1rem',
-                        bottom: isMobile ? '1rem' : 'auto',
+                        position: 'absolute',
+                        top: '1rem',
+                        right: '1rem',
                         background: copiedTab === activeTab ? 'var(--accent)' : 'rgba(255,255,255,0.1)',
                         border: '1px solid var(--border)',
                         borderRadius: '8px',
-                        padding: isMobile ? '0.75rem 1rem' : '0.5rem 0.75rem',
+                        padding: '0.5rem 0.75rem',
                         color: '#fff',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '0.5rem',
-                        fontSize: isMobile ? '0.875rem' : '0.85rem',
+                        fontSize: '0.85rem',
                         fontWeight: '600',
                         transition: 'all 0.2s',
-                        zIndex: 10,
-                        boxShadow: isMobile ? '0 4px 12px rgba(0,0,0,0.3)' : 'none',
-                        touchAction: 'manipulation',
+                      }}
+                      onMouseEnter={e => {
+                        if (copiedTab !== activeTab) {
+                          e.target.style.background = 'rgba(255,255,255,0.2)';
+                        }
+                      }}
+                      onMouseLeave={e => {
+                        if (copiedTab !== activeTab) {
+                          e.target.style.background = 'rgba(255,255,255,0.1)';
+                        }
                       }}
                     >
                       {copiedTab === activeTab ? (
@@ -811,31 +822,37 @@ export default function DelcoTTSTool() {
             </section>
 
             {/* Audio References */}
-            <section style={cardStyle}>
+            <section style={{
+              background: 'var(--bg-card)',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              border: '1px solid var(--border)',
+              boxShadow: 'var(--shadow)',
+            }}>
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.75rem',
-                marginBottom: isMobile ? '1rem' : '1.25rem',
+                marginBottom: '1.25rem',
               }}>
-                <Volume2 size={isMobile ? 20 : 24} style={{ color: 'var(--accent)' }} />
+                <Volume2 size={24} style={{ color: 'var(--accent)' }} />
                 <h2 style={{
                   margin: 0,
-                  fontSize: isMobile ? '1.1rem' : '1.25rem',
+                  fontSize: '1.25rem',
                   fontWeight: '700',
                 }}>
-                  Authentic Delco Speakers
+                  Listen to Authentic Delco Speakers
                 </h2>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '0.875rem' : '1rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {AUDIO_SAMPLES.map(sample => (
                   <div
                     key={sample.id}
                     style={{
                       background: 'rgba(0, 0, 0, 0.2)',
                       borderRadius: '10px',
-                      padding: isMobile ? '0.875rem' : '1rem',
+                      padding: '1rem',
                       border: '1px solid var(--border)',
                     }}
                   >
@@ -844,19 +861,17 @@ export default function DelcoTTSTool() {
                       justifyContent: 'space-between',
                       alignItems: 'flex-start',
                       marginBottom: '0.5rem',
-                      flexWrap: 'wrap',
-                      gap: '0.5rem',
                     }}>
                       <div>
                         <div style={{
                           fontWeight: '600',
-                          fontSize: isMobile ? '0.9rem' : '1rem',
+                          fontSize: '1rem',
                           marginBottom: '0.25rem',
                         }}>
                           {sample.speaker}
                         </div>
                         <div style={{
-                          fontSize: isMobile ? '0.825rem' : '0.9rem',
+                          fontSize: '0.9rem',
                           color: 'var(--text-secondary)',
                         }}>
                           {sample.location}
@@ -870,16 +885,17 @@ export default function DelcoTTSTool() {
                           background: 'transparent',
                           border: '1px solid var(--border)',
                           borderRadius: '6px',
-                          padding: isMobile ? '0.5rem 0.75rem' : '0.4rem 0.75rem',
+                          padding: '0.4rem 0.75rem',
                           color: 'var(--accent)',
                           textDecoration: 'none',
-                          fontSize: isMobile ? '0.825rem' : '0.85rem',
+                          fontSize: '0.85rem',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '0.5rem',
                           transition: 'all 0.2s',
-                          touchAction: 'manipulation',
                         }}
+                        onMouseEnter={e => e.target.style.background = 'rgba(0,184,148,0.1)'}
+                        onMouseLeave={e => e.target.style.background = 'transparent'}
                       >
                         <Info size={14} />
                         Details
@@ -890,7 +906,7 @@ export default function DelcoTTSTool() {
                       src={sample.audioUrl}
                       style={{
                         width: '100%',
-                        height: isMobile ? '40px' : '36px',
+                        height: '36px',
                         marginTop: '0.5rem',
                       }}
                     />
@@ -900,14 +916,14 @@ export default function DelcoTTSTool() {
               
               <div style={{
                 marginTop: '1rem',
-                padding: isMobile ? '0.875rem' : '1rem',
-                background: 'rgba(139, 92, 246, 0.1)',
+                padding: '1rem',
+                background: 'rgba(0, 184, 148, 0.1)',
                 borderRadius: '8px',
-                border: '1px solid rgba(139, 92, 246, 0.3)',
+                border: '1px solid rgba(0, 184, 148, 0.3)',
               }}>
                 <p style={{
                   margin: 0,
-                  fontSize: isMobile ? '0.825rem' : '0.9rem',
+                  fontSize: '0.9rem',
                   color: 'var(--text-secondary)',
                   lineHeight: '1.5',
                 }}>
@@ -921,8 +937,8 @@ export default function DelcoTTSTool() {
 
       {/* Footer */}
       <footer style={{
-        marginTop: isMobile ? '2rem' : '3rem',
-        padding: isMobile ? '1.5rem 1rem' : '2rem 1.5rem',
+        marginTop: '3rem',
+        padding: '2rem 1.5rem',
         borderTop: '1px solid var(--border)',
         background: 'rgba(0, 0, 0, 0.2)',
         textAlign: 'center',
@@ -930,7 +946,7 @@ export default function DelcoTTSTool() {
         <p style={{
           margin: 0,
           color: 'var(--text-secondary)',
-          fontSize: isMobile ? '0.825rem' : '0.9rem',
+          fontSize: '0.9rem',
         }}>
           Based on linguistic research by William Labov • Audio samples from <a 
             href="https://www.dialectsarchive.com"
@@ -944,13 +960,14 @@ export default function DelcoTTSTool() {
         </p>
       </footer>
 
-      {/* Custom CSS */}
+      {/* Custom CSS for range input styling + MOBILE RESPONSIVE */}
       <style>{`
+        /* Range Input Styling */
         input[type="range"]::-webkit-slider-thumb {
           -webkit-appearance: none;
           appearance: none;
-          width: ${isMobile ? '24px' : '20px'};
-          height: ${isMobile ? '24px' : '20px'};
+          width: 20px;
+          height: 20px;
           border-radius: 50%;
           background: var(--accent);
           cursor: pointer;
@@ -964,8 +981,8 @@ export default function DelcoTTSTool() {
         }
         
         input[type="range"]::-moz-range-thumb {
-          width: ${isMobile ? '24px' : '20px'};
-          height: ${isMobile ? '24px' : '20px'};
+          width: 20px;
+          height: 20px;
           border-radius: 50%;
           background: var(--accent);
           cursor: pointer;
@@ -982,10 +999,51 @@ export default function DelcoTTSTool() {
         audio::-webkit-media-controls-panel {
           background-color: rgba(0, 0, 0, 0.3);
         }
-        
-        @media (max-width: 768px) {
-          * {
-            -webkit-tap-highlight-color: transparent;
+
+        /* Mobile Responsive Grid */
+        .main-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 2rem;
+        }
+
+        /* Tablet and below - stack layout */
+        @media (max-width: 1024px) {
+          .main-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+          }
+        }
+
+        /* Mobile - smaller spacing */
+        @media (max-width: 640px) {
+          .main-grid {
+            gap: 1.25rem;
+          }
+          
+          /* Smaller headers on mobile */
+          h1 {
+            font-size: 2rem !important;
+          }
+          
+          h2 {
+            font-size: 1.1rem !important;
+          }
+          
+          /* Better touch targets */
+          button {
+            min-height: 44px;
+            min-width: 44px;
+          }
+          
+          input[type="checkbox"] {
+            width: 24px !important;
+            height: 24px !important;
+          }
+          
+          /* Feature toggles - stack on mobile */
+          .feature-grid {
+            grid-template-columns: 1fr !important;
           }
         }
       `}</style>
