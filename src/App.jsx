@@ -501,6 +501,7 @@ export default function DelcoTTSTool() {
                   resize: 'vertical',
                   outline: 'none',
                   transition: 'border-color 0.2s',
+                  boxSizing: 'border-box',
                 }}
                 onFocus={e => e.target.style.borderColor = 'var(--accent)'}
                 onBlur={e => e.target.style.borderColor = 'var(--border)'}
@@ -974,6 +975,11 @@ export default function DelcoTTSTool() {
 
       {/* Custom CSS for range input styling + MOBILE RESPONSIVE */}
       <style>{`
+        /* Global Box Sizing Fix */
+        *, *::before, *::after {
+          box-sizing: border-box;
+        }
+
         /* Range Input Styling */
         input[type="range"]::-webkit-slider-thumb {
           -webkit-appearance: none;
